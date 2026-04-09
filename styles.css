@@ -4,289 +4,194 @@
   box-sizing: border-box;
 }
 
-body {
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background: #f5f5f7;
   color: #1d1d1f;
-  padding: 20px;
 }
 
-header {
-  text-align: center;
-  margin-bottom: 24px;
-}
-
-h1 {
-  font-size: 1.6rem;
-  margin-bottom: 4px;
-}
-
-.subtitle {
-  color: #6e6e73;
-  margin-bottom: 16px;
-}
-
-.controls {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-
-.controls button {
-  padding: 8px 20px;
-  border: 1px solid #d2d2d7;
-  border-radius: 8px;
-  background: #fff;
-  cursor: pointer;
-  font-size: 0.9rem;
-  transition: all 0.15s;
-}
-
-.controls button.active {
-  background: #0071e3;
-  color: #fff;
-  border-color: #0071e3;
-}
-
-/* --- Calendar Grid --- */
-
-#calendar-container {
-  max-width: 1000px;
-  margin: 0 auto;
-}
-
-/* Week View */
-.week-view {
-  display: grid;
-  grid-template-columns: 60px repeat(7, 1fr);
-  border: 1px solid #d2d2d7;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
-}
-
-.week-header {
-  display: contents;
-}
-
-.week-header .cell {
-  padding: 10px 6px;
-  text-align: center;
-  font-weight: 600;
-  font-size: 0.85rem;
-  background: #fafafa;
-  border-bottom: 1px solid #d2d2d7;
-}
-
-.week-header .cell:first-child {
-  background: #fafafa;
-}
-
-/* All-day row for multi-day events */
-.allday-row {
-  display: contents;
-}
-
-.allday-row .cell {
-  min-height: 40px;
-  border-bottom: 2px solid #d2d2d7;
-  position: relative;
-  padding: 4px 2px;
-}
-
-.allday-row .label {
-  font-size: 0.7rem;
-  color: #86868b;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Time slots */
-.time-slot {
-  display: contents;
-}
-
-.time-slot .cell {
-  border-bottom: 1px solid #ececee;
-  min-height: 48px;
-  position: relative;
-}
-
-.time-slot .time-label {
-  font-size: 0.7rem;
-  color: #86868b;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding-top: 4px;
-}
-
-/* Events */
-.event {
-  border-radius: 4px;
-  padding: 2px 6px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  cursor: pointer;
-  transition: transform 0.1s;
-}
-
-.event:hover {
-  transform: scale(1.02);
-  z-index: 10;
-}
-
-.event-single {
-  background: #e8f0fe;
-  color: #1a73e8;
-  border-left: 3px solid #1a73e8;
-  position: absolute;
-  left: 2px;
-  right: 2px;
-}
-
-.event-multi {
-  background: #1a73e8;
-  color: #fff;
-  position: absolute;
-  height: 22px;
-  line-height: 22px;
-  z-index: 5;
-}
-
-.event-multi.start {
-  border-radius: 4px 0 0 4px;
-  left: 2px;
-  right: 0;
-}
-
-.event-multi.middle {
-  border-radius: 0;
-  left: 0;
-  right: 0;
-}
-
-.event-multi.end {
-  border-radius: 0 4px 4px 0;
-  left: 0;
-  right: 2px;
-}
-
-.event-multi.single-span {
-  border-radius: 4px;
-  left: 2px;
-  right: 2px;
-}
-
-/* Color variations */
-.event-color-green { background: #ceead6; color: #137333; border-left-color: #137333; }
-.event-color-green.event-multi { background: #137333; color: #fff; }
-
-.event-color-red { background: #fce8e6; color: #c5221f; border-left-color: #c5221f; }
-.event-color-red.event-multi { background: #c5221f; color: #fff; }
-
-.event-color-purple { background: #e8daef; color: #7b1fa2; border-left-color: #7b1fa2; }
-.event-color-purple.event-multi { background: #7b1fa2; color: #fff; }
-
-.event-color-orange { background: #fef0e1; color: #e65100; border-left-color: #e65100; }
-.event-color-orange.event-multi { background: #e65100; color: #fff; }
-
-/* Month View */
-.month-view {
+#calendar {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  border: 1px solid #d2d2d7;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
+  grid-template-rows: auto repeat(5, 1fr);
+  width: 100%;
+  height: 100%;
 }
 
-.month-header-cell {
-  padding: 10px;
+/* ── Header ────────────────────────────────── */
+
+.header-cell {
+  padding: 8px;
   text-align: center;
   font-weight: 600;
   font-size: 0.85rem;
-  background: #fafafa;
-  border-bottom: 1px solid #d2d2d7;
+  background: #2c2c2e;
+  color: #fff;
+  border-right: 1px solid #3a3a3c;
 }
 
-.month-day {
-  min-height: 100px;
-  border-bottom: 1px solid #ececee;
-  border-right: 1px solid #ececee;
-  padding: 4px;
-  position: relative;
-}
-
-.month-day:nth-child(7n) {
+.header-cell:last-child {
   border-right: none;
 }
 
-.month-day .day-number {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #3c4043;
-  margin-bottom: 4px;
+/* ── Week Row ──────────────────────────────── */
+
+.week-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-column: 1 / -1;
+  position: relative;
+  border-bottom: 1px solid #d2d2d7;
 }
 
-.month-day .day-number.today {
-  background: #1a73e8;
+/* ── Day Cell ──────────────────────────────── */
+
+.day-cell {
+  border-right: 1px solid #d2d2d7;
+  padding: 4px 5px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.day-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.day-cell.outside {
+  background: #f5f5f7;
+}
+
+.day-cell.outside .day-number {
+  color: #b0b0b5;
+}
+
+.day-number {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #3c4043;
+  margin-bottom: 2px;
+  flex-shrink: 0;
+}
+
+.day-number.today {
+  background: #0071e3;
   color: #fff;
   border-radius: 50%;
   width: 24px;
   height: 24px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
 }
 
-.month-day .event {
-  position: relative;
-  margin-bottom: 2px;
-  display: block;
+/* ── Multi-day block area (placeholder slots) ── */
+
+.multi-slot {
+  height: 18px;
+  flex-shrink: 0;
+  margin-bottom: 1px;
 }
 
-.month-day .event-multi {
-  position: relative;
-  height: 20px;
-  line-height: 20px;
-  margin-bottom: 2px;
+/* ── Multi-day spanning blocks (absolute) ──── */
+
+.multi-block {
+  position: absolute;
+  height: 17px;
+  border-radius: 4px;
+  padding: 0 6px;
+  cursor: pointer;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 0.65rem;
+  font-weight: 600;
+  transition: filter 0.15s;
 }
 
-.month-day.outside {
-  background: #f9f9f9;
+.multi-block:hover {
+  filter: brightness(0.9);
 }
 
-.month-day.outside .day-number {
-  color: #b0b0b0;
+.multi-block .multi-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Sidebar */
-#sidebar {
-  max-width: 1000px;
-  margin: 24px auto 0;
-  background: #fff;
-  border: 1px solid #d2d2d7;
-  border-radius: 12px;
-  padding: 20px;
+/* ── Single-day events ─────────────────────── */
+
+.events {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+  min-height: 0;
 }
 
-#sidebar h2 {
-  font-size: 1.1rem;
-  margin-bottom: 12px;
+.event {
+  border-radius: 4px;
+  padding: 1px 5px;
+  cursor: pointer;
+  transition: filter 0.15s;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
-#sidebar ul {
-  padding-left: 20px;
+.event:hover {
+  filter: brightness(0.93);
 }
 
-#sidebar li {
-  margin-bottom: 8px;
-  color: #3c4043;
-  font-size: 0.9rem;
-  line-height: 1.4;
+.event .line1 {
+  font-size: 0.6rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
 }
+
+.event .line2 {
+  font-size: 0.65rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+/* ── Event-Typ Farben ──────────────────────── */
+
+.event.konzert, .multi-block.konzert {
+  background: #fff3e0;
+  color: #bf360c;
+}
+.event.konzert .line1 { color: #c67a3a; }
+.event.konzert .line2 { color: #bf360c; }
+
+.event.party, .multi-block.party {
+  background: #f3e5f5;
+  color: #6a1b9a;
+}
+.event.party .line1 { color: #8e4aad; }
+.event.party .line2 { color: #6a1b9a; }
+
+.event.firmenfeier, .multi-block.firmenfeier {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+.event.firmenfeier .line1 { color: #3a7d3e; }
+.event.firmenfeier .line2 { color: #1b5e20; }
+
+.event.festival, .multi-block.festival {
+  background: #e3f2fd;
+  color: #0d47a1;
+}
+.event.festival .line1 { color: #3672b5; }
+.event.festival .line2 { color: #0d47a1; }

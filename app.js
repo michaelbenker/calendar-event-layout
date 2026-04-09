@@ -1,258 +1,200 @@
-// ── Sample Events ──────────────────────────────────────────────
-// Dates are relative to "this week" so the prototype always looks current.
+// ── Eintägige Events: 6.–12. April 2026, je 2 pro Tag ────────
 
-const today = new Date();
-const monday = new Date(today);
-monday.setDate(today.getDate() - ((today.getDay() + 6) % 7)); // current week's Monday
+const singleEvents = [
+  { date: 6, startTime: '14:00', endTime: '16:00', venue: 'Muffathalle', type: 'Konzert', artist: 'Moderat' },
+  { date: 6, startTime: '20:00', endTime: '23:00', venue: 'Zenith', type: 'Party', artist: 'DJ Koze' },
 
-function day(offset) {
-  const d = new Date(monday);
-  d.setDate(monday.getDate() + offset);
-  return d;
-}
+  { date: 7, startTime: '10:00', endTime: '12:00', venue: 'Löwenbräukeller', type: 'Firmenfeier', artist: 'Bavaria Corporate Band' },
+  { date: 7, startTime: '19:30', endTime: '22:00', venue: 'Circus Krone', type: 'Konzert', artist: 'Milky Chance' },
 
-const sampleEvents = [
-  // Single-day, timed events
-  { title: 'Standup', start: setTime(day(0), 9, 0), end: setTime(day(0), 9, 30), color: 'green' },
-  { title: 'Design Review', start: setTime(day(1), 14, 0), end: setTime(day(1), 15, 30), color: 'blue' },
-  { title: 'Lunch mit Team', start: setTime(day(2), 12, 0), end: setTime(day(2), 13, 0), color: 'orange' },
-  { title: '1:1 mit Chef', start: setTime(day(3), 10, 0), end: setTime(day(3), 10, 45), color: 'red' },
-  { title: 'Retro', start: setTime(day(4), 16, 0), end: setTime(day(4), 17, 0), color: 'purple' },
+  { date: 8, startTime: '11:00', endTime: '13:00', venue: 'Backstage', type: 'Konzert', artist: 'Giant Rooks' },
+  { date: 8, startTime: '21:00', endTime: '02:00', venue: 'Harry Klein', type: 'Party', artist: 'Âme' },
 
-  // Overlapping events (to test stacking)
-  { title: 'Workshop A', start: setTime(day(2), 10, 0), end: setTime(day(2), 12, 0), color: 'blue' },
-  { title: 'Workshop B', start: setTime(day(2), 10, 30), end: setTime(day(2), 11, 30), color: 'purple' },
+  { date: 9, startTime: '09:00', endTime: '17:00', venue: 'BMW Welt', type: 'Firmenfeier', artist: 'Münchner Symphoniker' },
+  { date: 9, startTime: '20:30', endTime: '23:00', venue: 'Strom', type: 'Konzert', artist: 'Clueso' },
 
-  // Multi-day / all-day events
-  { title: 'Konferenz Berlin', start: day(1), end: day(3), allDay: true, color: 'blue' },
-  { title: 'Sprint 12', start: day(0), end: day(4), allDay: true, color: 'green' },
-  { title: 'Feiertag', start: day(5), end: day(5), allDay: true, color: 'red' },
+  { date: 10, startTime: '15:00', endTime: '18:00', venue: 'Olympiapark', type: 'Konzert', artist: 'Wanda' },
+  { date: 10, startTime: '22:00', endTime: '04:00', venue: 'Blitz Club', type: 'Party', artist: 'Helena Hauff' },
+
+  { date: 11, startTime: '12:00', endTime: '15:00', venue: 'Residenz München', type: 'Firmenfeier', artist: 'Café del Mundo' },
+  { date: 11, startTime: '19:00', endTime: '22:30', venue: 'Tonhalle', type: 'Konzert', artist: 'AnnenMayKantereit' },
+
+  { date: 12, startTime: '11:00', endTime: '14:00', venue: 'Gasteig HP8', type: 'Konzert', artist: 'Joris' },
+  { date: 12, startTime: '17:00', endTime: '20:00', venue: 'Alte Kongresshalle', type: 'Party', artist: 'Bonobo' },
 ];
 
-function setTime(date, h, m) {
-  const d = new Date(date);
-  d.setHours(h, m, 0, 0);
+// ── Mehrtägige Events ─────────────────────────────────────────
+
+const multiDayEvents = [
+  {
+    startDate: 7, startTime: '12:00',
+    endDate: 11,  endTime: '18:00',
+    venue: 'Messegelände Riem', type: 'Festival', artist: 'Munich Music Week'
+  },
+  {
+    startDate: 9,  startTime: '18:00',
+    endDate: 12,   endTime: '11:00',
+    venue: 'Kulturzentrum Trudering', type: 'Festival', artist: 'Spring Beats Festival'
+  },
+];
+
+// ── Render ────────────────────────────────────────────────────
+
+const DAYS_DE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+
+// April 2026 grid: 5 weeks, starting Monday 30. März
+const GRID_START = new Date(2026, 2, 30);
+const WEEKS = 5;
+
+function dateForCell(i) {
+  const d = new Date(GRID_START);
+  d.setDate(GRID_START.getDate() + i);
   return d;
 }
 
-// ── Utilities ──────────────────────────────────────────────────
-
-const DAYS_DE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-const DAYS_LONG = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'];
-const MONTHS_DE = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
-
-function formatDate(d) {
-  return `${d.getDate()}. ${MONTHS_DE[d.getMonth()]}`;
+// Which week-row (0-4) and day-in-week (0-6) for a given April day number
+function weekAndCol(aprilDay) {
+  // 1. April = cell index 2 (Wednesday), gridStart = 30. März
+  const cellIndex = aprilDay + 1; // offset: day 1 → cell 2, etc.
+  return {
+    week: Math.floor(cellIndex / 7),
+    col: cellIndex % 7
+  };
 }
 
-function sameDay(a, b) {
-  return a.getFullYear() === b.getFullYear() &&
-         a.getMonth() === b.getMonth() &&
-         a.getDate() === b.getDate();
-}
+// Assign vertical slots to multi-day events per week-row
+// Returns: Map<weekIndex, Array<{evt, slot, startCol, endCol}>>
+function layoutMultiDayEvents() {
+  const weekSlots = new Map(); // weekIndex → array of slot assignments
 
-function dayIndex(date) {
-  // Returns 0-6 index within the current week (0 = Monday)
-  const diff = Math.round((date - monday) / (1000 * 60 * 60 * 24));
-  return diff;
-}
-
-// ── Week View ──────────────────────────────────────────────────
-
-function renderWeekView() {
-  const container = document.getElementById('calendar-container');
-  container.innerHTML = '';
-
-  const grid = document.createElement('div');
-  grid.className = 'week-view';
-
-  // Header row
-  const header = document.createElement('div');
-  header.className = 'week-header';
-  header.innerHTML = '<div class="cell"></div>';
-  for (let i = 0; i < 7; i++) {
-    const d = day(i);
-    const isToday = sameDay(d, today);
-    header.innerHTML += `<div class="cell" style="${isToday ? 'color:#1a73e8' : ''}">${DAYS_DE[i]} ${formatDate(d)}</div>`;
+  for (let w = 0; w < WEEKS; w++) {
+    weekSlots.set(w, []);
   }
-  grid.appendChild(header);
 
-  // All-day row
-  const allDayRow = document.createElement('div');
-  allDayRow.className = 'allday-row';
-  allDayRow.innerHTML = '<div class="cell label">Ganztägig</div>';
+  multiDayEvents.forEach(evt => {
+    const start = weekAndCol(evt.startDate);
+    const end = weekAndCol(evt.endDate);
 
-  const allDayEvents = sampleEvents.filter(e => e.allDay);
+    for (let w = start.week; w <= end.week; w++) {
+      const startCol = (w === start.week) ? start.col : 0;
+      const endCol = (w === end.week) ? end.col : 6;
 
-  for (let i = 0; i < 7; i++) {
-    const cell = document.createElement('div');
-    cell.className = 'cell';
-
-    allDayEvents.forEach((evt, evtIdx) => {
-      const startIdx = Math.max(0, dayIndex(evt.start));
-      const endIdx = Math.min(6, dayIndex(evt.end));
-
-      if (i >= startIdx && i <= endIdx) {
-        const span = document.createElement('div');
-        span.className = `event event-multi event-color-${evt.color}`;
-        span.style.top = `${evtIdx * 24 + 2}px`;
-
-        if (startIdx === endIdx) {
-          span.classList.add('single-span');
-        } else if (i === startIdx) {
-          span.classList.add('start');
-          span.textContent = evt.title;
-        } else if (i === endIdx) {
-          span.classList.add('end');
-        } else {
-          span.classList.add('middle');
-        }
-
-        cell.appendChild(span);
+      // Find first free slot in this week
+      const existing = weekSlots.get(w);
+      let slot = 0;
+      while (existing.some(e => e.slot === slot)) {
+        slot++;
       }
-    });
 
-    cell.style.minHeight = `${Math.max(40, allDayEvents.length * 26 + 4)}px`;
-    allDayRow.appendChild(cell);
-  }
-  grid.appendChild(allDayRow);
-
-  // Time slots (8:00 – 18:00)
-  for (let hour = 8; hour <= 18; hour++) {
-    const row = document.createElement('div');
-    row.className = 'time-slot';
-    row.innerHTML = `<div class="cell time-label">${hour}:00</div>`;
-
-    for (let d = 0; d < 7; d++) {
-      const cell = document.createElement('div');
-      cell.className = 'cell';
-
-      // Find timed events for this day/hour
-      const timedEvents = sampleEvents.filter(e =>
-        !e.allDay &&
-        dayIndex(e.start) === d &&
-        e.start.getHours() === hour
-      );
-
-      timedEvents.forEach((evt, idx) => {
-        const durationHours = (evt.end - evt.start) / (1000 * 60 * 60);
-        const el = document.createElement('div');
-        el.className = `event event-single event-color-${evt.color}`;
-        el.textContent = `${evt.title} (${evt.start.getHours()}:${String(evt.start.getMinutes()).padStart(2, '0')})`;
-        el.style.height = `${durationHours * 48 - 4}px`;
-        el.style.top = `${(evt.start.getMinutes() / 60) * 48}px`;
-
-        // Offset overlapping events
-        if (idx > 0) {
-          el.style.left = `${idx * 30 + 2}px`;
-          el.style.right = '2px';
-          el.style.opacity = '0.9';
-        }
-
-        cell.appendChild(el);
-      });
-
-      row.appendChild(cell);
+      existing.push({ evt, slot, startCol, endCol });
     }
+  });
 
-    grid.appendChild(row);
-  }
-
-  container.appendChild(grid);
+  return weekSlots;
 }
 
-// ── Month View ─────────────────────────────────────────────────
+// Max slots used in each week (for placeholder spacing)
+function maxSlotsPerWeek(weekSlots) {
+  const result = {};
+  for (let w = 0; w < WEEKS; w++) {
+    const entries = weekSlots.get(w);
+    result[w] = entries.length > 0 ? Math.max(...entries.map(e => e.slot)) + 1 : 0;
+  }
+  return result;
+}
 
-function renderMonthView() {
-  const container = document.getElementById('calendar-container');
-  container.innerHTML = '';
-
-  const grid = document.createElement('div');
-  grid.className = 'month-view';
+function render() {
+  const cal = document.getElementById('calendar');
+  const weekSlots = layoutMultiDayEvents();
+  const maxSlots = maxSlotsPerWeek(weekSlots);
 
   // Header
   DAYS_DE.forEach(d => {
     const cell = document.createElement('div');
-    cell.className = 'month-header-cell';
+    cell.className = 'header-cell';
     cell.textContent = d;
-    grid.appendChild(cell);
+    cal.appendChild(cell);
   });
 
-  // Find first Monday of the month grid
-  const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-  const startOffset = (firstOfMonth.getDay() + 6) % 7; // days since Monday
-  const gridStart = new Date(firstOfMonth);
-  gridStart.setDate(gridStart.getDate() - startOffset);
+  // Render 5 week-rows
+  for (let w = 0; w < WEEKS; w++) {
+    const row = document.createElement('div');
+    row.className = 'week-row';
 
-  // Render 6 weeks
-  for (let i = 0; i < 42; i++) {
-    const cellDate = new Date(gridStart);
-    cellDate.setDate(gridStart.getDate() + i);
+    // 7 day cells
+    for (let col = 0; col < 7; col++) {
+      const cellIndex = w * 7 + col;
+      const cellDate = dateForCell(cellIndex);
+      const dayNum = cellDate.getDate();
+      const month = cellDate.getMonth();
 
-    const cell = document.createElement('div');
-    cell.className = 'month-day';
-    if (cellDate.getMonth() !== today.getMonth()) cell.classList.add('outside');
+      const cell = document.createElement('div');
+      cell.className = 'day-cell';
+      if (month !== 3) cell.classList.add('outside');
 
-    const numEl = document.createElement('div');
-    numEl.className = 'day-number';
-    if (sameDay(cellDate, today)) numEl.classList.add('today');
-    numEl.textContent = cellDate.getDate();
-    cell.appendChild(numEl);
+      // Day number
+      const numEl = document.createElement('div');
+      numEl.className = 'day-number';
+      numEl.textContent = dayNum;
+      if (month === 3 && dayNum === 9) numEl.classList.add('today');
+      cell.appendChild(numEl);
 
-    // Events for this day
-    sampleEvents.forEach(evt => {
-      const evtStart = evt.allDay ? evt.start : new Date(evt.start.getFullYear(), evt.start.getMonth(), evt.start.getDate());
-      const evtEnd = evt.allDay ? evt.end : new Date(evt.end.getFullYear(), evt.end.getMonth(), evt.end.getDate());
-
-      if (cellDate >= evtStart && cellDate <= evtEnd) {
-        const el = document.createElement('div');
-
-        if (evt.allDay) {
-          el.className = `event event-multi event-color-${evt.color}`;
-          const startIdx = dayIndex(evt.start);
-          const endIdx = dayIndex(evt.end);
-          const currentIdx = Math.round((cellDate - monday) / (1000 * 60 * 60 * 24));
-
-          if (sameDay(evtStart, evtEnd)) {
-            el.classList.add('single-span');
-            el.textContent = evt.title;
-          } else if (sameDay(cellDate, evtStart) || i % 7 === 0) {
-            el.classList.add('start');
-            el.textContent = evt.title;
-          } else if (sameDay(cellDate, evtEnd)) {
-            el.classList.add('end');
-          } else {
-            el.classList.add('middle');
-          }
-        } else {
-          el.className = `event event-single event-color-${evt.color}`;
-          const timeStr = `${evt.start.getHours()}:${String(evt.start.getMinutes()).padStart(2, '0')}`;
-          el.textContent = `${timeStr} ${evt.title}`;
-        }
-
-        cell.appendChild(el);
+      // Placeholder slots for multi-day events (reserve vertical space)
+      const slotsNeeded = maxSlots[w] || 0;
+      for (let s = 0; s < slotsNeeded; s++) {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'multi-slot';
+        cell.appendChild(placeholder);
       }
+
+      // Single-day events (chronologically sorted)
+      const eventsContainer = document.createElement('div');
+      eventsContainer.className = 'events';
+
+      if (month === 3) {
+        const dayEvents = singleEvents
+          .filter(e => e.date === dayNum)
+          .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+        dayEvents.forEach(evt => {
+          const el = document.createElement('div');
+          el.className = `event ${evt.type.toLowerCase()}`;
+          el.innerHTML = `
+            <div class="line1">${evt.startTime}–${evt.endTime} ${evt.venue} · ${evt.type}</div>
+            <div class="line2">${evt.artist}</div>
+          `;
+          eventsContainer.appendChild(el);
+        });
+      }
+
+      cell.appendChild(eventsContainer);
+      row.appendChild(cell);
+    }
+
+    cal.appendChild(row);
+
+    // Render multi-day blocks (absolute, on top of the week-row)
+    // We need to wait for the row to be in the DOM to measure positions
+    // Instead, use CSS calc: each column is 1/7 of the row width
+    const entries = weekSlots.get(w);
+    entries.forEach(({ evt, slot, startCol, endCol }) => {
+      const block = document.createElement('div');
+      block.className = `multi-block ${evt.type.toLowerCase()}`;
+
+      // Position: top based on slot, left/right based on columns
+      // day-number ~ 24px, each slot = 19px (18px + 1px margin)
+      const topOffset = 26 + slot * 19;
+      const leftPct = (startCol / 7) * 100;
+      const widthPct = ((endCol - startCol + 1) / 7) * 100;
+
+      block.style.top = `${topOffset}px`;
+      block.style.left = `calc(${leftPct.toFixed(4)}% + 4px)`;
+      block.style.width = `calc(${widthPct.toFixed(4)}% - 8px)`;
+
+      block.innerHTML = `<span class="multi-label">${evt.artist} · ${evt.venue} · ${evt.type}</span>`;
+      row.appendChild(block);
     });
-
-    grid.appendChild(cell);
   }
-
-  container.appendChild(grid);
 }
 
-// ── View Switching ─────────────────────────────────────────────
-
-document.getElementById('btn-week').addEventListener('click', () => {
-  document.getElementById('btn-week').classList.add('active');
-  document.getElementById('btn-month').classList.remove('active');
-  renderWeekView();
-});
-
-document.getElementById('btn-month').addEventListener('click', () => {
-  document.getElementById('btn-month').classList.add('active');
-  document.getElementById('btn-week').classList.remove('active');
-  renderMonthView();
-});
-
-// Initial render
-renderWeekView();
+render();
