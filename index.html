@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kalender – Event-Layout Prototyp</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Kalender Event-Layout Prototyp</h1>
+    <p class="subtitle">Wie stellen wir eintägige und mehrtägige Events optimal dar?</p>
+    <div class="controls">
+      <button id="btn-week" class="active">Wochenansicht</button>
+      <button id="btn-month">Monatsansicht</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="calendar-container"></div>
+  </main>
+
+  <aside id="sidebar">
+    <h2>Diskussionspunkte</h2>
+    <ul>
+      <li>Mehrtägige Events: durchgehender Balken vs. wiederholte Marker?</li>
+      <li>Farbcodierung nach Event-Typ oder Kalender?</li>
+      <li>Überlappende Events: Stacking vs. Nebeneinander?</li>
+      <li>Ganztägige vs. zeitgebundene Events: getrennte Zeilen?</li>
+      <li>Responsive Verhalten auf Mobilgeräten?</li>
+    </ul>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>
